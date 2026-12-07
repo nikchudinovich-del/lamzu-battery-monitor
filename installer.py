@@ -23,7 +23,7 @@ RUN_REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 UNINSTALL_REG_KEY = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_NAME}"
 
 def enable_dark_title_bar(window):
-    """Включает нативную тёмную тему для заголовка окна Windows 10/11."""
+    """Включает нативную тёмную тему и скругленные углы для окна Windows 10/11."""
     try:
         window.update_idletasks()
         hwnd = ctypes.windll.user32.GetParent(window.winfo_id()) or window.winfo_id()
@@ -37,6 +37,10 @@ def enable_dark_title_bar(window):
             ctypes.windll.dwmapi.DwmSetWindowAttribute(
                 hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ctypes.byref(val), ctypes.sizeof(val)
             )
+        val_round = ctypes.c_int(2)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(
+            hwnd, 33, ctypes.byref(val_round), ctypes.sizeof(val_round)
+        )
     except Exception:
         pass
 
@@ -192,9 +196,9 @@ class AutoInstallerGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Установка LAMZU Battery Monitor")
-        self.root.geometry("450x240")
+        self.root.geometry("450x235")
         self.root.resizable(False, False)
-        self.root.configure(bg="#08090d")
+        self.root.configure(bg="#141416")
 
         enable_dark_title_bar(root)
 
@@ -209,24 +213,24 @@ class AutoInstallerGUI:
         self.center_window()
 
         # Шапка
-        header = tk.Frame(root, bg="#08090d", padx=24, pady=16)
+        header = tk.Frame(root, bg="#141416", padx=26, pady=18)
         header.pack(fill=tk.X)
 
         title_lbl = tk.Label(
             header,
             text="LAMZU Battery Monitor",
             font=("Segoe UI", 14, "bold"),
-            fg="#00f09a",
-            bg="#08090d"
+            fg="#F5F5F7",
+            bg="#141416"
         )
         title_lbl.pack(anchor="w")
 
         sub_lbl = tk.Label(
             header,
-            text="Автоматическая установка и запуск в трее...",
+            text="Автоматическая установка и запуск в трее",
             font=("Segoe UI", 9),
-            fg="#788094",
-            bg="#08090d"
+            fg="#98989D",
+            bg="#141416"
         )
         sub_lbl.pack(anchor="w", pady=(2, 0))
 
@@ -235,42 +239,43 @@ class AutoInstallerGUI:
             root,
             text="Подготовка к установке...",
             font=("Segoe UI", 9, "bold"),
-            fg="#e1e6f2",
-            bg="#08090d"
+            fg="#F5F5F7",
+            bg="#141416"
         )
-        self.status_lbl.pack(anchor="w", padx=24, pady=(10, 6))
+        self.status_lbl.pack(anchor="w", padx=26, pady=(8, 8))
 
         # Стиль прогрессбара
         style = ttk.Style()
         style.theme_use('clam')
         style.configure(
             "Auto.Horizontal.TProgressbar",
-            foreground='#00f09a',
-            background='#00f09a',
-            troughcolor='#151822',
-            bordercolor='#08090d',
-            lightcolor='#00f09a',
-            darkcolor='#00f09a'
+            foreground='#0A84FF',
+            background='#0A84FF',
+            troughcolor='#252529',
+            bordercolor='#141416',
+            lightcolor='#0A84FF',
+            darkcolor='#0A84FF',
+            thickness=6
         )
 
         self.progress = ttk.Progressbar(
             root,
             orient="horizontal",
-            length=402,
+            length=398,
             mode="determinate",
             style="Auto.Horizontal.TProgressbar"
         )
-        self.progress.pack(padx=24, pady=(0, 14))
+        self.progress.pack(padx=26, pady=(0, 14))
 
         # Нижняя подсказка
         self.footer_lbl = tk.Label(
             root,
-            text="Пожалуйста, подождите, всё происходит автоматически...",
+            text="Пожалуйста, подождите...",
             font=("Segoe UI", 8),
-            fg="#596075",
-            bg="#08090d"
+            fg="#636366",
+            bg="#141416"
         )
-        self.footer_lbl.pack(anchor="w", padx=24)
+        self.footer_lbl.pack(anchor="w", padx=26)
 
         # Автоматический старт установки через 200 мс после отрисовки окна
         self.root.after(200, self.start_auto_install)
@@ -299,13 +304,13 @@ class AutoInstallerGUI:
         threading.Thread(target=worker, daemon=True).start()
 
     def on_success(self):
-        self.status_lbl.config(text="✔ Установка завершена! Значок активен в трее.", fg="#00f09a")
-        self.footer_lbl.config(text="Окно закроется автоматически через секунду...")
+        self.status_lbl.config(text="Установка завершена! Значок активен в трее.", fg="#30D158")
+        self.footer_lbl.config(text="Окно закроется автоматически...")
         # Автоматическое закрытие окна через 1.2 секунды
         self.root.after(1200, self.root.destroy)
 
     def on_error(self, err):
-        self.status_lbl.config(text=f"Ошибка: {err}", fg="#ff4d4d")
+        self.status_lbl.config(text=f"Ошибка: {err}", fg="#FF453A")
         messagebox.showerror("Ошибка установки", f"Не удалось завершить установку:\n{err}")
 
 def main():
